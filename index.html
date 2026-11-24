@@ -1,851 +1,241 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Power In The Prize — YTD Tracker</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#0a0812;
-    --bg-2:#0d0a16;
-    --panel:#161027;
-    --panel-2:#1c1530;
-    --line:#2c2247;
-    --gold:#d4af6a;
-    --gold-bright:#f0cf8a;
-    --gold-dim:#8a744a;
-    --burgundy:#7a4fc4;
-    --burgundy-bright:#a984e0;
-    --cream:#f1ece0;
-    --muted:#948c9e;
-    --muted-2:#645a78;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  html{scroll-behavior:smooth;}
-  body{
-    background:radial-gradient(120% 90% at 50% -10%, #1c1430 0%, var(--bg) 55%);
-    color:var(--cream);
-    font-family:'Inter',sans-serif;
-    -webkit-font-smoothing:antialiased;
-    min-height:100vh;
-  }
-  .mono{font-family:'IBM Plex Mono',monospace;}
-  .wrap{max-width:920px;margin:0 auto;padding:0 24px;}
-
-  /* ---------- Header ---------- */
-  header{
-    position:sticky;top:0;z-index:50;
-    background:rgba(11,10,8,.86);
-    backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--line);
-  }
-  header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;}
-  .brand{display:flex;align-items:center;gap:10px;}
-  .brand .mark{
-    width:28px;height:28px;border-radius:50%;
-    border:1px solid var(--gold-dim);
-    display:flex;align-items:center;justify-content:center;
-    font-family:'Fraunces',serif;font-size:14px;color:var(--gold-bright);
-    overflow:hidden;
-  }
-  .brand .mark img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
-  .brand .name{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
-  .brand .name b{color:var(--cream);font-weight:600;}
-  header .updated{font-size:11px;letter-spacing:.08em;color:var(--muted-2);text-transform:uppercase;}
-
-  /* ---------- Hero ---------- */
-  .hero{padding:72px 0 48px;text-align:center;position:relative;overflow:hidden;}
-  .hero::before{
-    content:"";position:absolute;inset:0;
-    background:
-      radial-gradient(60% 50% at 50% 0%, rgba(212,175,106,.10), transparent 70%);
-    pointer-events:none;
-  }
-  .eyebrow{
-    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.32em;
-    text-transform:uppercase;color:var(--gold-dim);margin-bottom:18px;
-  }
-  h1.title{
-    font-family:'Fraunces',serif;font-weight:500;
-    font-size:clamp(38px,7vw,64px);line-height:1.02;
-    letter-spacing:-.01em;
-    background:linear-gradient(180deg,var(--gold-bright) 0%, var(--gold) 55%, var(--gold-dim) 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    margin-bottom:10px;
-  }
-  .subtitle{color:var(--muted);font-size:14px;}
-  .subtitle b{color:var(--cream);font-weight:600;}
-
-  /* Medallion */
-  .medallion-row{display:flex;justify-content:center;margin:44px 0 8px;}
-  .medallion{position:relative;width:220px;height:220px;}
-  .medallion svg{width:100%;height:100%;}
-  .medallion .ring-track{fill:none;stroke:var(--panel-2);stroke-width:6;}
-  .medallion .ring-fill{fill:none;stroke:url(#goldGrad);stroke-width:6;stroke-linecap:round;
-    transform-origin:50% 50%;transform:rotate(-90deg);
-    stroke-dasharray:0 999; animation:fillRing 1.6s cubic-bezier(.2,.7,.2,1) .3s forwards;
-  }
-  .medallion .core{
-    position:absolute;inset:24px;border-radius:50%;
-    background:radial-gradient(60% 60% at 50% 35%, #201735 0%, #0f0b18 100%);
-    border:1px solid var(--line);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    box-shadow:inset 0 0 24px rgba(0,0,0,.5);
-  }
-  .medallion .core .pct{font-family:'Fraunces',serif;font-size:38px;color:var(--gold-bright);font-weight:500;}
-  .medallion .core .lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.22em;color:var(--muted);margin-top:2px;text-transform:uppercase;}
-  .medallion .sheen{
-    position:absolute;inset:0;border-radius:50%;
-    background:conic-gradient(from 200deg, transparent 0deg, rgba(240,207,138,.16) 40deg, transparent 90deg);
-    animation:spin 7s linear infinite;
-  }
-  @keyframes spin{to{transform:rotate(360deg);}}
-  @keyframes fillRing{to{stroke-dasharray: var(--dash) 999;}}
-
-  .hero-net{font-family:'Fraunces',serif;font-size:15px;color:var(--muted);margin-top:6px;}
-  .hero-net b{color:var(--gold-bright);font-weight:600;}
-
-  /* ---------- Stat grid ---------- */
-  .stats{
-    display:grid;grid-template-columns:repeat(4,1fr);
-    border:1px solid var(--line);border-radius:14px;overflow:hidden;
-    margin:40px 0 56px;background:var(--panel);
-  }
-  .stat{padding:22px 18px;border-right:1px solid var(--line);}
-  .stat:last-child{border-right:none;}
-  .stat .k{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-bottom:10px;}
-  .stat .v{font-family:'Fraunces',serif;font-size:26px;color:var(--cream);font-weight:500;}
-  .stat .v.gold{color:var(--gold-bright);}
-  .stat .v.burg{color:var(--burgundy-bright);}
-  .stat .sub{font-size:11px;color:var(--muted-2);margin-top:6px;}
-
-  /* ---------- Section shell ---------- */
-  section.block{margin-bottom:28px;}
-  .panel{
-    background:var(--panel);border:1px solid var(--line);border-radius:16px;
-    padding:32px 30px;
-  }
-  .panel.tinted{background:linear-gradient(165deg,#211a3d 0%, #130e22 60%);border-color:#34275a;}
-  .section-eyebrow{
-    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.26em;
-    text-transform:uppercase;color:var(--gold-dim);
-    display:flex;align-items:center;gap:14px;margin-bottom:20px;
-  }
-  .section-eyebrow::after{content:"";flex:1;height:1px;background:var(--line);}
-  h2{font-family:'Fraunces',serif;font-weight:500;font-size:26px;color:var(--cream);margin-bottom:6px;}
-  .panel p.desc{color:var(--muted);font-size:13.5px;max-width:520px;line-height:1.55;margin-bottom:26px;}
-
-  /* ---------- Charts ---------- */
-  .chart-wrap{width:100%;overflow-x:auto;}
-  svg.chart{display:block;width:100%;height:auto;}
-  .axis-label{font-family:'IBM Plex Mono',monospace;font-size:10px;fill:var(--muted-2);}
-  .gridline{stroke:var(--line);stroke-width:1;}
-  .bar-pos{fill:var(--gold);}
-  .bar-neg{fill:var(--burgundy);}
-  .curve-line{fill:none;stroke:var(--gold-bright);stroke-width:2.25;filter:drop-shadow(0 0 6px rgba(240,207,138,.35));}
-  .curve-fill{fill:url(#curveGrad);}
-  .marker-dot{fill:#0f0b18;stroke:var(--gold-bright);stroke-width:2;}
-  .marker-text{font-family:'IBM Plex Mono',monospace;font-size:10.5px;fill:var(--gold-bright);}
-  .marker-text.dim{fill:var(--muted);}
-
-  .curve-footer{display:flex;gap:36px;flex-wrap:wrap;margin-top:22px;padding-top:20px;border-top:1px solid #34275a;}
-  .curve-footer .item .k{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
-  .curve-footer .item .v{font-family:'Fraunces',serif;font-size:18px;color:var(--gold-bright);margin-top:4px;}
-
-  /* ---------- Two-col: monthly + donut ---------- */
-  .two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;}
-  .donut-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;}
-  .legend{display:flex;gap:18px;margin-top:18px;}
-  .legend .item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);}
-  .legend .dot{width:9px;height:9px;border-radius:2px;}
-  .legend .dot.gold{background:var(--gold);}
-  .legend .dot.burg{background:var(--burgundy);}
-
-  /* ---------- Ledger ---------- */
-  .ledger-scroll{max-height:520px;overflow-y:auto;border-radius:10px;}
-  table{width:100%;border-collapse:collapse;}
-  thead th{
-    position:sticky;top:0;background:var(--panel);
-    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--muted-2);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);
-  }
-  thead th.num{text-align:right;}
-  tbody td{padding:11px 14px;font-size:13px;border-bottom:1px solid #241c38;color:var(--cream);}
-  tbody tr:hover{background:#1e1730;}
-  tbody td.num{text-align:right;font-family:'IBM Plex Mono',monospace;}
-  .pill{
-    display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em;
-    padding:3px 9px;border-radius:20px;border:1px solid;
-  }
-  .pill.win{color:var(--gold-bright);border-color:var(--gold-dim);background:rgba(212,175,106,.08);}
-  .pill.loss{color:var(--burgundy-bright);border-color:#4a2f7a;background:rgba(122,79,196,.16);}
-  .pill.push{color:var(--muted);border-color:var(--line);background:transparent;}
-  .month-divider td{
-    padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;
-    text-transform:uppercase;color:var(--gold-dim);background:#0f0b18;border-bottom:1px solid var(--line);
-  }
-
-  /* Scrollbar */
-  .ledger-scroll::-webkit-scrollbar{width:8px;}
-  .ledger-scroll::-webkit-scrollbar-track{background:transparent;}
-  .ledger-scroll::-webkit-scrollbar-thumb{background:#3a2f5a;border-radius:4px;}
-
-  footer{padding:40px 0 60px;text-align:center;}
-  footer p{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:var(--muted-2);text-transform:uppercase;}
-  .footer-links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px;}
-  .footer-btn{
-    display:inline-flex;align-items:center;gap:8px;
-    font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--gold-bright);text-decoration:none;
-    padding:13px 24px;border:1px solid var(--gold-dim);border-radius:10px;
-    background:linear-gradient(165deg,#1c1530 0%, #130e22 100%);
-    transition:border-color .15s ease, transform .15s ease;
-  }
-  .footer-btn:hover{border-color:var(--gold-bright);transform:translateY(-1px);}
-  .footer-btn.secondary{color:var(--muted);border-color:var(--line);}
-  .footer-btn.secondary:hover{border-color:var(--gold-dim);color:var(--gold-dim);}
-
-  @media (max-width:720px){
-    .stats{grid-template-columns:repeat(2,1fr);}
-    .stat{border-bottom:1px solid var(--line);}
-    .two-col{grid-template-columns:1fr;}
-    .panel{padding:24px 18px;}
-  }
-  @media (prefers-reduced-motion: reduce){
-    .medallion .sheen{animation:none;}
-    .medallion .ring-fill{animation:none;stroke-dasharray:var(--dash) 999;}
-  }
-
-  /* ---------- Chart tooltip ---------- */
-  .chart-wrap{position:relative;}
-  .chart-tooltip{
-    position:fixed;pointer-events:none;z-index:200;
-    background:#0f0b18;border:1px solid var(--gold-dim);border-radius:8px;
-    padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;
-    color:var(--cream);white-space:nowrap;opacity:0;transform:translate(-50%,-100%) translateY(-10px);
-    transition:opacity .1s ease;box-shadow:0 6px 18px rgba(0,0,0,.5);
-  }
-  .chart-tooltip.show{opacity:1;}
-  .chart-tooltip .tt-date{color:var(--gold-dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px;}
-  .chart-tooltip .tt-val{font-size:14px;font-weight:600;}
-  .hover-target{cursor:pointer;}
-  .hover-target:hover{filter:brightness(1.25);}
-  .hover-dot{fill:transparent;stroke:none;pointer-events:all;}
-
-  /* ---------- Profit calculator ---------- */
-  .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
-  .calc-card{
-    background:#0f0b18;border:1px solid var(--line);border-radius:12px;
-    padding:18px 14px;text-align:center;transition:border-color .15s ease;
-  }
-  .calc-card:hover{border-color:var(--gold-dim);}
-  .calc-card .stake{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
-  .calc-card .profit{font-family:'Fraunces',serif;font-size:24px;font-weight:600;}
-  .calc-card .profit.pos{color:var(--gold-bright);}
-  .calc-card .profit.neg{color:var(--burgundy-bright);}
-  .calc-custom{border-top:1px solid var(--line);padding-top:20px;}
-  .calc-custom label{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
-  .calc-custom-row{display:flex;align-items:center;gap:10px;background:#0f0b18;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 16px;}
-  .calc-dollar{font-family:'IBM Plex Mono',monospace;color:var(--muted);font-size:15px;}
-  .calc-custom-row input{
-    flex:1;background:transparent;border:none;outline:none;color:var(--cream);
-    font-family:'IBM Plex Mono',monospace;font-size:15px;padding:10px 0;
-  }
-  .calc-custom-result{
-    font-family:'Fraunces',serif;font-size:19px;font-weight:600;color:var(--gold-bright);
-    padding:10px 16px;white-space:nowrap;
-  }
-  @media (max-width:640px){
-    .calc-grid{grid-template-columns:repeat(2,1fr);}
-  }
-</style>
-<link rel="icon" type="image/png" href="favicon.png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b17">
+  <title>PWR YTD Tracker | Season Overview</title>
+  <link rel="icon" href="assets/pwr-mark.webp" type="image/webp">
+  <link rel="stylesheet" href="tracker.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="tracker-data.js" defer></script>
+  <script src="tracker.js" defer></script>
 </head>
 <body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-overview" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="icon-cappers" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5A4.5 4.5 0 0 1 8 13h2a4.5 4.5 0 0 1 4.5 4.5V19M16 5.5a2.8 2.8 0 0 1 0 5.5M17 13a4.5 4.5 0 0 1 3.5 4.4V19"/></symbol>
+    <symbol id="icon-ledger" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="icon-tools" viewBox="0 0 24 24"><rect x="5.5" y="3" width="13" height="18" rx="3"/><path d="M9 7.5h6M9 12h.1m5.9 0h.1M9 16.5h.1m5.9 0h.1"/></symbol>
+    <symbol id="icon-trend" viewBox="0 0 24 24"><path d="m3.5 17 5.5-5.5 4.2 3.6 7.3-8.1m-5.5 0h5.5v5.5"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3v5m8-5v5M4 10h16"/></symbol>
+    <symbol id="icon-bars" viewBox="0 0 24 24"><path d="M5 19V9m7 10V5m7 14v-7"/></symbol>
+    <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M6 12h12m-5-5 5 5-5 5"/></symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24"><path d="m10 14 4-4m-5 7-1.2 1.2a3.5 3.5 0 0 1-5-5L7 9m8-2 1.2-1.2a3.5 3.5 0 0 1 5 5L17 15"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to content</a>
 
-<header>
-  <div class="wrap">
-    <div class="brand">
-      <div class="mark"><img src="logo-192.png" alt="Power In The Prize logo"></div>
-      <div class="name"><b>Power In The Prize</b> · YTD Tracker</div>
-    </div>
-    <div class="updated" id="updatedLabel">Through —</div>
-  </div>
-</header>
+  <div class="dashboard-shell">
+    <header class="dashboard-head">
+      <a class="dashboard-brand" href="#overview">
+        <img src="assets/pwr-mark.webp" width="42" height="42" alt="">
+        <span>YTD Tracker<small>Power In The Prize</small></span>
+      </a>
+      <nav class="glass-nav" aria-label="Tracker views">
+        <span class="nav-pill" aria-hidden="true"></span>
+        <a href="#overview" data-page="overview" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-overview"/></svg><span>Overview</span></a>
+        <a href="#cappers" data-page="cappers"><svg class="icon" aria-hidden="true"><use href="#icon-cappers"/></svg><span>Cappers</span></a>
+        <a href="#ledger" data-page="ledger"><svg class="icon" aria-hidden="true"><use href="#icon-ledger"/></svg><span>Ledger</span></a>
+        <a href="#tools" data-page="tools"><svg class="icon" aria-hidden="true"><use href="#icon-tools"/></svg><span>Tools</span></a>
+      </nav>
+      <span class="source-badge" id="source-badge" role="status"><i aria-hidden="true"></i><span id="source-label">Published snapshot</span></span>
+    </header>
 
-<div class="hero">
-  <div class="wrap">
-    <div class="eyebrow">Season-to-Date Results</div>
-    <h1 class="title">Power In The Prize</h1>
-    <div class="subtitle">Daily net units, tracked since <b id="seasonStart">—</b> · <b id="daysTracked">—</b> days logged</div>
-
-    <div class="medallion-row">
-      <div class="medallion">
-        <svg viewBox="0 0 220 220">
-          <defs>
-            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#f0cf8a"/>
-              <stop offset="100%" stop-color="#b6884a"/>
-            </linearGradient>
-          </defs>
-          <circle class="ring-track" cx="110" cy="110" r="96"/>
-          <circle class="ring-fill" id="ringFill" cx="110" cy="110" r="96"/>
-        </svg>
-        <div class="sheen"></div>
-        <div class="core">
-          <div class="pct" id="winRatePct">—</div>
-          <div class="lbl">Win Rate</div>
+    <main id="main" class="dashboard-main" tabindex="-1">
+      <noscript><p class="panel empty">Enable JavaScript to view the results and ledger.</p></noscript>
+      <section id="overview" class="dashboard-page" aria-labelledby="overview-title">
+        <div class="page-heading">
+          <div>
+            <h1 id="overview-title" tabindex="-1">Season overview</h1>
+            <p>Daily net units for Outlaw and Ghost.</p>
+          </div>
+          <div class="reporting">
+            <div class="date-scope">
+              <svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg>
+              <div class="date-range"><span>Reporting period</span><strong id="season-period">—</strong></div>
+              <span class="date-count" id="date-count" hidden><strong id="logged-days">—</strong> dates</span>
+            </div>
+            <dl class="report-freshness">
+              <div><dt>Results through</dt><dd id="results-through">—</dd></div>
+              <div><dt id="sync-time-label">Last synced</dt><dd id="sync-status">—</dd></div>
+            </dl>
+            <p class="sync-note" id="sync-note" hidden>Showing results from the last successful refresh.</p>
+          </div>
         </div>
-      </div>
-    </div>
-    <div class="hero-net">Net units to date: <b id="heroNet">—</b></div>
-  </div>
-</div>
+        <p id="empty-season" class="panel empty" hidden>No results have been published for this period.</p>
 
-<div class="wrap">
+        <div id="overview-data">
+          <dl class="panel kpi kpi-net">
+            <dt>Total net units <span class="metric-icon" aria-hidden="true"><svg class="icon"><use href="#icon-trend"/></svg></span></dt>
+            <dd id="hero-net" class="figure">—</dd>
+          </dl>
 
-  <div class="stats">
-    <div class="stat">
-      <div class="k">Final Net Units</div>
-      <div class="v gold" id="statNet">—</div>
-      <div class="sub" id="statNetSub">—</div>
-    </div>
-    <div class="stat">
-      <div class="k">Winning Days</div>
-      <div class="v" id="statWins">—</div>
-      <div class="sub" id="statWinsSub">—</div>
-    </div>
-    <div class="stat">
-      <div class="k">Best Month</div>
-      <div class="v gold" id="statBestMonth">—</div>
-      <div class="sub" id="statBestMonthSub">—</div>
-    </div>
-    <div class="stat">
-      <div class="k">Longest Win Streak</div>
-      <div class="v" id="statStreak">—</div>
-      <div class="sub" id="statStreakSub">—</div>
-    </div>
-  </div>
+          <section class="panel performance" aria-labelledby="performance-title">
+              <div class="performance-top">
+                <div>
+                  <h2 id="performance-title">Units over time</h2>
+                  <p id="chart-description"><i class="key-line"></i> Running total <small>· units</small></p>
+                </div>
+                <div class="switch chart-switch" role="group" aria-label="Performance chart view">
+                  <span class="switch-indicator" aria-hidden="true"></span>
+                  <button type="button" data-view="season" aria-pressed="true">Cumulative</button>
+                  <button type="button" data-view="weekly" aria-pressed="false">Weekly</button>
+                  <button type="button" data-view="monthly" aria-pressed="false">Monthly</button>
+                </div>
+              </div>
+              <div class="chart-area">
+                <div class="chart-meta">
+                  <p id="chart-readout" class="chart-readout" aria-live="polite" aria-atomic="true"></p>
+                  <a id="chart-ledger-link" class="chart-detail" href="#ledger">View date <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+                </div>
+                <p class="sr-only" id="chart-help">Use the arrow keys to select a point, Home and End to jump, or Enter to open the matching ledger entries.</p>
+                <div id="chart-frame" class="chart-frame" tabindex="0" role="group" aria-label="Cumulative performance chart" aria-describedby="chart-help">
+                  <svg id="performance-chart" aria-hidden="true"></svg>
+                </div>
+              </div>
+              <dl class="chart-stats">
+                <div><dt>Peak</dt><dd id="peak">—</dd><dd class="stat-note" id="peak-date"></dd></div>
+                <div><dt>Max drawdown</dt><dd id="drawdown">—</dd><dd class="stat-note" id="drawdown-date"></dd></div>
+                <div><dt>Longest positive streak</dt><dd id="positive-streak">—</dd></div>
+              </dl>
+          </section>
 
-  <section class="block">
-    <div class="panel">
-      <div class="section-eyebrow">What It'd Be Worth</div>
-      <h2>Profit By Unit Size</h2>
-      <p class="desc">See what the season's net units translate to at different stake sizes. Scales linearly &mdash; plug in your own to check anything in between.</p>
-      <div class="calc-grid" id="calcGrid"></div>
-      <div class="calc-custom">
-        <label for="customStake">Custom $ per unit</label>
-        <div class="calc-custom-row">
-          <span class="calc-dollar">$</span>
-          <input type="number" id="customStake" placeholder="e.g. 35" min="0" step="1">
-          <div class="calc-custom-result" id="customResult">—</div>
+          <dl class="supporting-kpis">
+            <div class="panel kpi">
+              <dt>Positive Days % <span class="metric-icon" aria-hidden="true"><svg class="icon"><use href="#icon-target"/></svg></span></dt>
+              <dd id="positive-range" class="figure">—</dd>
+              <dd class="kpi-note" id="positive-detail"></dd>
+            </div>
+            <div class="panel kpi">
+              <dt>Best month <span class="metric-icon" aria-hidden="true"><svg class="icon"><use href="#icon-bars"/></svg></span></dt>
+              <dd id="best-month" class="figure">—</dd>
+              <dd class="kpi-note" id="best-month-date"></dd>
+            </div>
+          </dl>
+
+          <aside class="overview-stack" aria-label="Results breakdown">
+            <section class="panel breakdown" aria-labelledby="breakdown-title">
+              <h2 id="breakdown-title">Day breakdown</h2>
+              <p class="muted" id="day-scope"></p>
+              <div id="day-band" class="day-band" aria-hidden="true"></div>
+              <dl id="day-split" class="day-split"></dl>
+              <details class="method-disclosure">
+                <summary>How days are counted</summary>
+                <p>Positive Days % counts positive days divided by active days. Combined dates count once. Settled flat days count. Days with no plays or all voids are excluded.</p>
+                <p id="method-data"></p>
+              </details>
+            </section>
+
+            <section class="panel roster-panel" aria-labelledby="roster-title">
+              <div class="panel-heading">
+                <h2 id="roster-title">Capper recap</h2>
+                <a class="chart-detail" href="#cappers">View cappers <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+              </div>
+              <p class="muted roster-note">Season trends on a shared scale</p>
+              <div id="roster-list" class="roster-list"></div>
+            </section>
+          </aside>
+
+          <section class="panel recent-panel" aria-labelledby="recent-title">
+            <div class="panel-heading">
+              <h2 id="recent-title">Recent results</h2>
+              <a class="chart-detail" href="#ledger">Full ledger <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+            </div>
+            <div id="recent-grid" class="recent-grid"></div>
+          </section>
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <section class="block">
-    <div class="panel tinted">
-      <div class="section-eyebrow">The Climb</div>
-      <h2>Cumulative Unit Curve</h2>
-      <p class="desc">Running total of units won and lost across the season, with the peak and the deepest drawdown marked along the way.</p>
-      <div class="chart-wrap">
-        <svg class="chart" id="curveChart" viewBox="0 0 860 340"></svg>
-      </div>
-      <div class="curve-footer">
-        <div class="item"><div class="k">Peak</div><div class="v" id="curvePeak">—</div></div>
-        <div class="item"><div class="k">Largest Drawdown</div><div class="v" id="curveDD">—</div></div>
-        <div class="item"><div class="k">Current Total</div><div class="v" id="curveFinish">—</div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="block">
-    <div class="panel">
-      <div class="section-eyebrow">Week By Week</div>
-      <h2>Weekly Performance</h2>
-      <p class="desc">Net units per 7-day stretch since the season started &mdash; gold above the line, purple below.</p>
-      <div class="chart-wrap">
-        <svg class="chart" id="weeklyChart" viewBox="0 0 860 260"></svg>
-      </div>
-    </div>
-  </section>
-
-  <section class="block">
-    <div class="two-col">
-      <div class="panel">
-        <div class="section-eyebrow">By The Month</div>
-        <h2>Monthly Performance</h2>
-        <p class="desc">Net units by calendar month.</p>
-        <div class="chart-wrap">
-          <svg class="chart" id="monthChart" viewBox="0 0 500 260"></svg>
+      <section id="cappers" class="dashboard-page" aria-labelledby="cappers-title" hidden>
+        <div class="page-heading">
+          <div><h1 id="cappers-title" tabindex="-1">Cappers</h1><p>Running net units on the same calendar and scale.</p></div>
         </div>
-      </div>
-      <div class="panel donut-wrap">
-        <div class="section-eyebrow" style="align-self:flex-start;">Split</div>
-        <h2 style="align-self:flex-start;">Wins vs Losses</h2>
-        <svg id="donutChart" viewBox="0 0 200 200" style="width:180px;height:180px;margin-top:10px;"></svg>
-        <div class="legend">
-          <div class="item"><span class="dot gold"></span>Wins</div>
-          <div class="item"><span class="dot burg"></span>Losses</div>
+        <div class="capper-grid" id="capper-grid"></div>
+        <p id="empty-cappers" class="panel empty" hidden>No capper results have been published for this period.</p>
+      </section>
+
+      <section id="ledger" class="dashboard-page" aria-labelledby="ledger-title" hidden>
+        <div class="page-heading">
+          <div><h1 id="ledger-title" tabindex="-1">Season ledger</h1><p id="ledger-period">Daily settled results</p><p id="pending-status" hidden></p></div>
+          <button type="button" class="glass-action" id="copy-link"><svg class="icon" aria-hidden="true"><use href="#icon-link"/></svg> Copy view link</button>
         </div>
-      </div>
-    </div>
-  </section>
+        <div class="panel ledger-panel">
+          <div class="ledger-toolbar">
+            <div class="ledger-filters">
+              <label>Month <select id="month-filter"><option value="">All months</option></select></label>
+              <label>Result
+                <select id="result-filter">
+                  <option value="">All results</option><option value="positive">Positive</option>
+                  <option value="negative">Negative</option><option value="flat">Flat</option>
+                  <option value="unclassified">Unclassified</option>
+                </select>
+              </label>
+              <button id="clear-filters" class="clear-filters" type="button" hidden>Clear filters</button>
+            </div>
+            <span id="ledger-count" role="status"></span>
+          </div>
+          <div id="ledger-selection" class="ledger-selection" hidden></div>
+          <div class="ledger-table">
+            <table>
+              <caption class="sr-only">Daily net units by capper and cumulative net units, newest date first.</caption>
+              <thead><tr>
+                <th scope="col">Date <span aria-hidden="true">↓</span></th>
+                <th scope="col">Result</th>
+                <th scope="col" class="numeric capper-column">Outlaw</th>
+                <th scope="col" class="numeric capper-column">Ghost</th>
+                <th scope="col" class="numeric">Net <span class="mobile-hide">units</span></th>
+                <th scope="col" class="numeric">YTD <span class="mobile-hide">units</span></th>
+              </tr></thead>
+              <tbody id="ledger-body"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="ledger-pages">
+            <button type="button" id="previous-page">‹ <span>Previous</span></button>
+            <span id="page-label"></span>
+            <button type="button" id="next-page"><span>Next</span> ›</button>
+          </div>
+        </div>
+        <p class="sr-only" id="copy-status" role="status"></p>
+      </section>
 
-  <section class="block">
-    <div class="section-eyebrow" style="margin-bottom:16px;">The Crew</div>
-    <h2 style="margin-bottom:22px;">Cappers Recap</h2>
-    <div class="two-col" id="cappersGrid"></div>
-  </section>
+      <section id="tools" class="dashboard-page" aria-labelledby="tools-title" hidden>
+        <div class="page-heading">
+          <div><h1 id="tools-title" tabindex="-1">Tools</h1><p>Unit calculator and PWR resources.</p></div>
+        </div>
+        <section class="panel tools-panel" aria-labelledby="calc-title">
+          <h2 id="calc-title">Unit calculator</h2>
+          <div class="calculator">
+            <div class="calc-copy">
+              <span class="eyebrow">Historical net at your unit size</span>
+              <p id="calc-result" class="figure" aria-live="polite">—</p>
+              <p class="muted" id="calc-detail"></p>
+            </div>
+            <div class="calc-controls">
+              <div class="switch stake-switch" role="group" aria-label="Dollars per unit presets">
+                <button type="button" data-stake="10" aria-pressed="false">$10</button>
+                <button type="button" data-stake="25" aria-pressed="false">$25</button>
+                <button type="button" data-stake="50" aria-pressed="false">$50</button>
+                <button type="button" data-stake="100" aria-pressed="false">$100</button>
+              </div>
+              <label class="stake-custom">Custom dollars per unit
+                <span class="stake-input"><span aria-hidden="true">$</span><input id="stake-input" type="number" min="0" inputmode="decimal" step="any" placeholder="e.g. 35"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+        <nav class="tool-links" aria-label="PWR resources">
+          <a class="panel" href="https://powerintheprize-ytd-tracker.com/hedge-calculator.html">Hedge calculator <span aria-hidden="true">↗</span></a>
+          <a class="panel" href="https://powerintheprize-ytd-tracker.com/runline-calculator.html">−1 run line calculator <span aria-hidden="true">↗</span></a>
+          <a class="panel" href="https://powerintheprize-ytd-tracker.com/responsible-gambling.html">Responsible gambling <span aria-hidden="true">↗</span></a>
+        </nav>
+      </section>
+    </main>
 
-  <section class="block">
-    <div class="panel" style="padding:0;overflow:hidden;">
-      <div style="padding:32px 30px 20px;">
-        <div class="section-eyebrow">Day-By-Day Ledger</div>
-        <h2>Full Season Record</h2>
-        <p class="desc" style="margin-bottom:0;">Every logged day, in sequence.</p>
-      </div>
-      <div class="ledger-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Result</th>
-              <th class="num">Units +/-</th>
-              <th class="num">Total +/-</th>
-            </tr>
-          </thead>
-          <tbody id="ledgerBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-</div>
-
-<footer>
-  <p>Power In The Prize &middot; Results tracked for transparency, not a guarantee of future performance</p>
-  <div class="footer-links">
-    <a class="footer-btn" href="hedge-calculator.html">Hedge Calculator</a>
-    <a class="footer-btn" href="runline-calculator.html">-1 Run Line Calculator</a>
-    <a class="footer-btn secondary" href="responsible-gambling.html">Responsible Gambling</a>
+    <footer class="dashboard-foot">
+      <span>Past performance does not guarantee future results.</span>
+      <a href="https://github.com/jtoxy49-code/Power-in-the-Pirze-YTD-Tracker/blob/6e9ca4d69d089df70bac2beeed46a167ccaeeda8/index.html">Original public ledger ↗</a>
+    </footer>
   </div>
-</footer>
-
-<script>
-/* ---------- Shared tooltip helper ---------- */
-const tooltipEl = document.createElement('div');
-tooltipEl.className = 'chart-tooltip';
-document.body.appendChild(tooltipEl);
-
-function showTooltip(clientX, clientY, dateStr, valueStr){
-  tooltipEl.innerHTML = `<div class="tt-date">${dateStr}</div><div class="tt-val">${valueStr}</div>`;
-  tooltipEl.style.left = clientX + 'px';
-  tooltipEl.style.top = clientY + 'px';
-  tooltipEl.classList.add('show');
-}
-function moveTooltip(clientX, clientY){
-  tooltipEl.style.left = clientX + 'px';
-  tooltipEl.style.top = clientY + 'px';
-}
-function hideTooltip(){
-  tooltipEl.classList.remove('show');
-}
-function fmtUnits(v){
-  return (v>=0?'+':'') + v.toFixed(2) + 'u';
-}
-
-/* ============ RAW DATA — add new days here ============
-   Each entry: { d: "M/D", m: month number, v1: V1zons units, g: Ghost units (0 if not running that day) }
-*/
-const RAW = [
-  {d:"5/1",m:5,v1:7.25,g:0},{d:"5/2",m:5,v1:4.75,g:0},{d:"5/3",m:5,v1:0,g:0},{d:"5/4",m:5,v1:7,g:0},
-  {d:"5/5",m:5,v1:4.5,g:0},{d:"5/6",m:5,v1:-3.5,g:0},{d:"5/7",m:5,v1:7.5,g:0},{d:"5/8",m:5,v1:0,g:0},
-  {d:"5/9",m:5,v1:5.5,g:0},{d:"5/10",m:5,v1:-1.25,g:0},{d:"5/11",m:5,v1:-0.75,g:0},{d:"5/12",m:5,v1:2,g:0},
-  {d:"5/13",m:5,v1:7,g:0},{d:"5/14",m:5,v1:0.25,g:0},{d:"5/15",m:5,v1:1,g:0},{d:"5/16",m:5,v1:0.5,g:0},
-  {d:"5/17",m:5,v1:1.5,g:0},{d:"5/18",m:5,v1:5.75,g:0},{d:"5/19",m:5,v1:2.75,g:0},{d:"5/20",m:5,v1:2,g:0},
-  {d:"5/21",m:5,v1:2,g:0},{d:"5/22",m:5,v1:3.75,g:0},{d:"5/23",m:5,v1:3.5,g:0},{d:"5/24",m:5,v1:4.5,g:0},
-  {d:"5/25",m:5,v1:0,g:0},{d:"5/26",m:5,v1:9.25,g:0},{d:"5/27",m:5,v1:-1.5,g:0},{d:"5/28",m:5,v1:1.75,g:0},
-  {d:"5/29",m:5,v1:4.25,g:0},{d:"5/30",m:5,v1:3.75,g:0},{d:"5/31",m:5,v1:1,g:0},{d:"6/1",m:6,v1:4.75,g:0},
-  {d:"6/2",m:6,v1:8.75,g:0},{d:"6/3",m:6,v1:-1.75,g:0},{d:"6/4",m:6,v1:-5.5,g:0},{d:"6/5",m:6,v1:2.5,g:0},
-  {d:"6/6",m:6,v1:1,g:0},{d:"6/7",m:6,v1:0,g:0},{d:"6/8",m:6,v1:9,g:0},{d:"6/9",m:6,v1:-0.75,g:0},
-  {d:"6/10",m:6,v1:-1.5,g:0},{d:"6/11",m:6,v1:1,g:0},{d:"6/12",m:6,v1:-2,g:0},{d:"6/13",m:6,v1:-4,g:0},
-  {d:"6/14",m:6,v1:1,g:0},{d:"6/15",m:6,v1:4,g:0},{d:"6/16",m:6,v1:13.25,g:0},{d:"6/17",m:6,v1:-2.5,g:0},
-  {d:"6/18",m:6,v1:-2,g:0},{d:"6/19",m:6,v1:5,g:0},{d:"6/20",m:6,v1:8.75,g:0},{d:"6/21",m:6,v1:5.75,g:0},
-  {d:"6/22",m:6,v1:6,g:0},{d:"6/23",m:6,v1:6,g:0},{d:"6/24",m:6,v1:1,g:0},{d:"6/25",m:6,v1:-3.5,g:0},
-  {d:"6/26",m:6,v1:8,g:0},{d:"6/27",m:6,v1:-3,g:0},{d:"6/28",m:6,v1:-4,g:0},{d:"6/29",m:6,v1:-2,g:0},
-  {d:"6/30",m:6,v1:2.75,g:0},{d:"7/1",m:7,v1:4,g:2},{d:"7/2",m:7,v1:-2,g:-1},{d:"7/3",m:7,v1:-2,g:3.5},
-  {d:"7/4",m:7,v1:6,g:1.75},{d:"7/5",m:7,v1:2,g:0},{d:"7/6",m:7,v1:5,g:3},{d:"7/7",m:7,v1:2.75,g:1.25},
-  {d:"7/8",m:7,v1:2,g:-1.25},{d:"7/9",m:7,v1:1,g:-1},{d:"7/10",m:7,v1:-4.75,g:0},{d:"7/11",m:7,v1:1,g:-1},
-  {d:"7/12",m:7,v1:0,g:0},{d:"7/13",m:7,v1:1,g:1},{d:"7/14",m:7,v1:2,g:1},{d:"7/15",m:7,v1:-1,g:-1.5},
-  {d:"7/16",m:7,v1:-2,g:-1},{d:"7/17",m:7,v1:-3.5,g:1.5},{d:"7/18",m:7,v1:0,g:0},{d:"7/19",m:7,v1:3.5,g:2.5},
-  {d:"7/20",m:7,v1:-2,g:-1.5},{d:"7/21",m:7,v1:7.75,g:3},{d:"7/22",m:7,v1:5,g:5.5},{d:"7/23",m:7,v1:-2,g:3},
-  {d:"7/24",m:7,v1:4.25,g:-2.5},{d:"7/25",m:7,v1:3,g:-0.5},{d:"7/26",m:7,v1:2,g:1},{d:"7/27",m:7,v1:-2,g:3.25},
-  {d:"7/28",m:7,v1:5,g:5.25},{d:"7/29",m:7,v1:5,g:-1.25},{d:"7/30",m:7,v1:-2,g:0},{d:"7/31",m:7,v1:-2,g:1.5},
-  {d:"8/1",m:8,v1:5,g:1},  {d:"8/2",m:8,v1:1,g:0},  {d:"8/3",m:8,v1:2,g:1.75},  {d:"8/4",m:8,v1:2,g:2.25},  {d:"8/5",m:8,v1:3,g:-1},  {d:"8/6",m:8,v1:0,g:0.75},  {d:"8/7",m:8,v1:-0.75,g:-0.65},  {d:"8/8",m:8,v1:9,g:1.25},
-    {d:"8/9",m:8,v1:0,g:-1},  {d:"8/10",m:8,v1:4,g:-1},  {d:"8/11",m:8,v1:5.25,g:1.2},  {d:"8/12",m:8,v1:1,g:-1},  {d:"8/13",m:8,v1:0,g:0},  {d:"8/14",m:8,v1:0,g:0.75},  {d:"8/15",m:8,v1:6.25,g:0.5},  {d:"8/16",m:8,v1:-1,g:0.75},
-    {d:"8/17",m:8,v1:4.25,g:1},  {d:"8/18",m:8,v1:1.5,g:5},  {d:"8/19",m:8,v1:2.25,g:0.75},  {d:"8/20",m:8,v1:-1,g:4},  {d:"8/21",m:8,v1:-2.5,g:2.65},  {d:"8/22",m:8,v1:-2,g:2},  {d:"8/23",m:8,v1:-1,g:1},  {d:"8/24",m:8,v1:-4,g:-3.5},
-    {d:"8/25",m:8,v1:1,g:-1},  {d:"8/26",m:8,v1:-2,g:0.75},  {d:"8/27",m:8,v1:5.5,g:2},  {d:"8/28",m:8,v1:2,g:1.5},  {d:"8/29",m:8,v1:4,g:2},  {d:"8/30",m:8,v1:4.25,g:2.75},  {d:"8/31",m:8,v1:0.75,g:1},
-    {d:"9/1",m:9,v1:-1,g:3},  {d:"9/2",m:9,v1:0.5,g:0},  {d:"9/3",m:9,v1:-1,g:-1},  {d:"9/4",m:9,v1:-1,g:-1},  {d:"9/5",m:9,v1:4.5,g:2.25},  {d:"9/6",m:9,v1:1,g:3.75},  {d:"9/7",m:9,v1:1.5,g:0.75},  {d:"9/8",m:9,v1:-2,g:3.75},
-    {d:"9/9",m:9,v1:7,g:3},  {d:"9/10",m:9,v1:2.5,g:3},  {d:"9/11",m:9,v1:3.5,g:-1},  {d:"9/12",m:9,v1:-2,g:3},  {d:"9/13",m:9,v1:2.75,g:3},  {d:"9/14",m:9,v1:7.5,g:5},  {d:"9/15",m:9,v1:6,g:6},  {d:"9/16",m:9,v1:1,g:1.75},
-    {d:"9/17",m:9,v1:-3,g:4},{d:"9/18",m:9,v1:-2,g:2.75},{d:"9/19",m:9,v1:-3,g:-0.25},{d:"9/20",m:9,v1:3,g:4.5},{d:"9/21",m:9,v1:4,g:1.5},{d:"9/22",m:9,v1:0,g:0},{d:"9/23",m:9,v1:0,g:0},{d:"9/24",m:9,v1:-1,g:4},{d:"9/25",m:9,v1:1,g:0},
-  {d:"9/26",m:9,v1:6.5,g:0.25},{d:"9/27",m:9,v1:-1,g:7.5},{d:"9/28",m:9,v1:3,g:4.25},  {d:"9/29",m:9,v1:3,g:-2},  {d:"9/30",m:9,v1:-0.5,g:0.5},
-  
-{d:"10/1",m:10,v1:-4,g:4.5}, {d:"10/2",m:10,v1:1.5,g:1.5}, {d:"10/3",m:10,v1:4.5,g:1.25}, {d:"10/4",m:10,v1:-1.25,g:2.25}, {d:"10/5",m:10,v1:7,g:4.25}, {d:"10/6",m:10,v1:3,g:2.5}, {d:"10/7",m:10,v1:0,g:-0.25}, {d:"10/8",m:10,v1:3,g:2},
-  {d:"10/9",m:10,v1:0,g:-3}, {d:"10/10",m:10,v1:1,g:0.5}, {d:"10/11",m:10,v1:-2.5,g:1}, {d:"10/12",m:10,v1:2,g:-1.5}, {d:"10/13",m:10,v1:1.5,g:1}, {d:"10/14",m:10,v1:0,g:1}, {d:"10/15",m:10,v1:-1,g:0.75}, {d:"10/16",m:10,v1:0,g:0}, {d:"10/17",m:10,v1:2,g:6.5}, {d:"10/18",m:10,v1:3,g:3.75},
-  {d:"10/19",m:10,v1:1.5,g:2.25},
-];
-
-const MONTH_NAMES = {5:"May",6:"June",7:"July",8:"August",9:"September",10:"October",11:"November",12:"December",1:"January",2:"February",3:"March",4:"April"};
-
-/* ---------- Derive series ---------- */
-const days = RAW.map(r => ({...r, total: +(r.v1 + r.g).toFixed(2)}));
-let running = 0;
-const cum = days.map(r => { running = +(running + r.total).toFixed(2); return {...r, cum: running}; });
-
-const wins = days.filter(d => d.total > 0).length;
-const losses = days.filter(d => d.total < 0).length;
-const pushes = days.filter(d => d.total === 0).length;
-const winRate = Math.round((wins/(wins+losses))*1000)/10;
-
-// longest win streak
-let longest = 0, cur = 0, streakEnd = "";
-days.forEach(d => {
-  if(d.total > 0){ cur++; if(cur>longest){longest=cur; streakEnd=d.d;} } else { cur = 0; }
-});
-
-// monthly totals
-const monthOrder = [...new Set(days.map(d=>d.m))];
-const monthTotals = monthOrder.map(m => ({
-  m, name: MONTH_NAMES[m],
-  total: +days.filter(d=>d.m===m).reduce((a,b)=>a+b.total,0).toFixed(2)
-}));
-const bestMonth = monthTotals.reduce((a,b)=> b.total > a.total ? b : a, monthTotals[0]);
-
-// peak / drawdown
-let peak = cum[0], peakSoFar = cum[0].cum, maxDD = 0, ddStart = cum[0], ddEnd = cum[0], runMax = cum[0];
-cum.forEach(pt => {
-  if(pt.cum > peakSoFar){ peakSoFar = pt.cum; peak = pt; }
-  if(pt.cum >= runMax.cum) runMax = pt;
-  const dd = runMax.cum - pt.cum;
-  if(dd > maxDD){ maxDD = dd; ddStart = runMax; ddEnd = pt; }
-});
-const finish = cum[cum.length-1];
-
-/* ---------- Populate header / hero / stats ---------- */
-document.getElementById('updatedLabel').textContent = `Through ${finish.d}`;
-document.getElementById('seasonStart').textContent = days[0].d;
-document.getElementById('daysTracked').textContent = days.length;
-document.getElementById('heroNet').textContent = (finish.cum>=0?'+':'') + finish.cum.toFixed(1) + 'u';
-document.getElementById('winRatePct').textContent = winRate + '%';
-
-const ring = document.getElementById('ringFill');
-const circumference = 2 * Math.PI * 96;
-ring.style.setProperty('--dash', (circumference * winRate/100).toFixed(1));
-
-document.getElementById('statNet').textContent = (finish.cum>=0?'+':'') + finish.cum.toFixed(1);
-document.getElementById('statNetSub').textContent = `Cumulative, day ${days.length}`;
-document.getElementById('statWins').textContent = `${wins} / ${days.length}`;
-document.getElementById('statWinsSub').textContent = `${losses} losing days${pushes?`, ${pushes} push`:''}`;
-document.getElementById('statBestMonth').textContent = bestMonth.name;
-document.getElementById('statBestMonthSub').textContent = `${bestMonth.total>=0?'+':''}${bestMonth.total.toFixed(1)}u`;
-document.getElementById('statStreak').textContent = `${longest} days`;
-document.getElementById('statStreakSub').textContent = `ending ${streakEnd}`;
-
-document.getElementById('curvePeak').textContent = `+${peak.cum.toFixed(1)}u · ${peak.d}`;
-document.getElementById('curveDD').textContent = `-${maxDD.toFixed(1)}u · ${ddStart.d} \u2192 ${ddEnd.d}`;
-document.getElementById('curveFinish').textContent = `${finish.cum>=0?'+':''}${finish.cum.toFixed(1)}u`;
-
-/* ---------- Profit calculator ---------- */
-(function buildCalc(){
-  const stakes = [10, 25, 50, 100];
-  const grid = document.getElementById('calcGrid');
-  const fmtMoney = n => {
-    const sign = n < 0 ? '-' : '';
-    return sign + '$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:0});
-  };
-  stakes.forEach(s => {
-    const profit = finish.cum * s;
-    const card = document.createElement('div');
-    card.className = 'calc-card';
-    card.innerHTML = `
-      <div class="stake">$${s} / unit</div>
-      <div class="profit ${profit>=0?'pos':'neg'}">${fmtMoney(profit)}</div>
-    `;
-    grid.appendChild(card);
-  });
-
-  const input = document.getElementById('customStake');
-  const result = document.getElementById('customResult');
-  input.addEventListener('input', () => {
-    const val = parseFloat(input.value);
-    if(isNaN(val) || val < 0){ result.textContent = '—'; return; }
-    const profit = finish.cum * val;
-    result.textContent = fmtMoney(profit);
-    result.style.color = profit >= 0 ? 'var(--gold-bright)' : 'var(--burgundy-bright)';
-  });
-})();
-
-/* ---------- Ledger ---------- */
-const tbody = document.getElementById('ledgerBody');
-let lastMonth = null;
-cum.forEach(r => {
-  if(r.m !== lastMonth){
-    lastMonth = r.m;
-    const mTotal = monthTotals.find(mt=>mt.m===r.m);
-    const tr = document.createElement('tr');
-    tr.className='month-divider';
-    tr.innerHTML = `<td colspan="4">${mTotal.name} &middot; ${mTotal.total>=0?'+':''}${mTotal.total.toFixed(1)}u</td>`;
-    tbody.appendChild(tr);
-  }
-  const pillClass = r.total>0?'win':(r.total<0?'loss':'push');
-  const pillLabel = r.total>0?'WIN':(r.total<0?'LOSS':'PUSH');
-  const tr = document.createElement('tr');
-  tr.innerHTML = `
-    <td>${r.d}</td>
-    <td><span class="pill ${pillClass}">${pillLabel}</span></td>
-    <td class="num" style="color:${r.total>0?'var(--gold-bright)':(r.total<0?'var(--burgundy-bright)':'var(--muted)')}">${r.total>=0?'+':''}${r.total.toFixed(2)}</td>
-    <td class="num">${r.cum>=0?'+':''}${r.cum.toFixed(2)}</td>
-  `;
-  tbody.appendChild(tr);
-});
-
-/* ---------- Cumulative curve chart ---------- */
-(function drawCurve(){
-  const svg = document.getElementById('curveChart');
-  const W=860,H=340,padL=54,padR=20,padT=34,padB=34;
-  const minV = Math.min(0, ...cum.map(d=>d.cum));
-  const maxV = Math.max(...cum.map(d=>d.cum));
-  const range = maxV-minV || 1;
-  const x = i => padL + (i/(cum.length-1))*(W-padL-padR);
-  const y = v => padT + (1-((v-minV)/range))*(H-padT-padB);
-
-  let svgHTML = `<defs>
-    <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#d4af6a" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#d4af6a" stop-opacity="0"/>
-    </linearGradient>
-  </defs>`;
-
-  // gridlines + labels
-  const steps = 5;
-  for(let i=0;i<=steps;i++){
-    const v = minV + (range/steps)*i;
-    const yy = y(v);
-    svgHTML += `<line class="gridline" x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}"/>`;
-    svgHTML += `<text class="axis-label" x="${padL-10}" y="${yy+3}" text-anchor="end">${v>=0?'+':''}${Math.round(v)}u</text>`;
-  }
-  // x labels (sparse)
-  const labelEvery = Math.ceil(cum.length/8);
-  cum.forEach((d,i)=>{
-    if(i%labelEvery===0){
-      svgHTML += `<text class="axis-label" x="${x(i)}" y="${H-10}" text-anchor="middle">${d.d}</text>`;
-    }
-  });
-
-  // path
-  let linePath = '', areaPath = '';
-  cum.forEach((d,i)=>{
-    const px=x(i), py=y(d.cum);
-    linePath += (i===0?'M':'L') + px.toFixed(1) + ',' + py.toFixed(1) + ' ';
-  });
-  areaPath = `M${x(0)},${y(0)} ` + cum.map((d,i)=>`L${x(i).toFixed(1)},${y(d.cum).toFixed(1)}`).join(' ') + ` L${x(cum.length-1)},${y(0)} Z`;
-
-  svgHTML += `<path class="curve-fill" d="${areaPath}"/>`;
-  svgHTML += `<path class="curve-line" d="${linePath}"/>`;
-
-  // markers: peak + drawdown low
-  const peakIdx = cum.findIndex(d=>d.d===peak.d && d.cum===peak.cum);
-  const ddIdx = cum.findIndex(d=>d.d===ddEnd.d && d.cum===ddEnd.cum);
-  [{pt:peak, idx:peakIdx, label:`Peak · +${peak.cum.toFixed(1)}u`, dy:-14},
-   {pt:ddEnd, idx:ddIdx, label:`Drawdown low`, dy:20}].forEach(m=>{
-    if(m.idx<0) return;
-    const px=x(m.idx), py=y(m.pt.cum);
-    svgHTML += `<circle class="marker-dot" cx="${px}" cy="${py}" r="4.5"/>`;
-    svgHTML += `<text class="marker-text ${m.dy>0?'dim':''}" x="${px}" y="${py+m.dy}" text-anchor="middle">${m.label}</text>`;
-  });
-
-  // invisible hover targets, one per day
-  cum.forEach((d,i)=>{
-    const px=x(i), py=y(d.cum);
-    svgHTML += `<circle class="hover-target hover-dot" data-date="${d.d}" data-val="Total: ${fmtUnits(d.cum)}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="9"/>`;
-  });
-
-  svg.innerHTML = svgHTML;
-  attachBarTooltips(svg);
-})();
-
-/* ---------- Weekly bar chart (7-day buckets from season start) ---------- */
-(function drawWeekly(){
-  const svg = document.getElementById('weeklyChart');
-  const weeks = [];
-  for(let i=0;i<days.length;i+=7){
-    const chunk = days.slice(i, i+7);
-    const total = +chunk.reduce((a,b)=>a+b.total,0).toFixed(2);
-    weeks.push({ label: chunk[0].d, total });
-  }
-
-  const W=860,H=260,padL=54,padR=20,padT=16,padB=30;
-  const maxAbs = Math.max(...weeks.map(w=>Math.abs(w.total)), 5);
-  const zeroY = padT + (H-padT-padB) * (maxAbs/(maxAbs*2));
-  const scale = (H-padT-padB)/(maxAbs*2);
-  const bw = (W-padL-padR)/weeks.length;
-
-  let html = '';
-  [maxAbs, maxAbs/2, 0, -maxAbs/2, -maxAbs].forEach(v=>{
-    const yy = zeroY - v*scale;
-    html += `<line class="gridline" x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}"/>`;
-    html += `<text class="axis-label" x="${padL-10}" y="${yy+3}" text-anchor="end">${v>=0?'+':''}${Math.round(v)}</text>`;
-  });
-
-  const labelEvery = Math.max(1, Math.ceil(weeks.length/10));
-  weeks.forEach((w,i)=>{
-    const cx = padL + bw*i + bw/2;
-    const barW = Math.max(bw*0.5, 4);
-    const h = Math.abs(w.total)*scale;
-    const yTop = w.total>=0 ? zeroY-h : zeroY;
-    html += `<rect class="hover-target ${w.total>=0?'bar-pos':'bar-neg'}" data-date="Week of ${w.label}" data-val="${fmtUnits(w.total)}" x="${(cx-barW/2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(h,1).toFixed(1)}" rx="2"/>`;
-    if(i%labelEvery===0){
-      html += `<text class="axis-label" x="${cx}" y="${H-10}" text-anchor="middle">${w.label}</text>`;
-    }
-  });
-  svg.innerHTML = html;
-  attachBarTooltips(svg);
-})();
-
-/* ---------- Monthly bar chart ---------- */
-(function drawMonthly(){
-  const svg = document.getElementById('monthChart');
-  const W=500,H=260,padL=46,padR=14,padT=16,padB=30;
-  const maxAbs = Math.max(...monthTotals.map(m=>Math.abs(m.total)), 10);
-  const zeroY = padT + (H-padT-padB) * (maxAbs/(maxAbs*2));
-  const scale = (H-padT-padB)/(maxAbs*2);
-  const bw = (W-padL-padR)/monthTotals.length;
-
-  let html = '';
-  [maxAbs, maxAbs/2, 0, -maxAbs/2, -maxAbs].forEach(v=>{
-    const yy = zeroY - v*scale;
-    html += `<line class="gridline" x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}"/>`;
-    html += `<text class="axis-label" x="${padL-8}" y="${yy+3}" text-anchor="end">${v>=0?'+':''}${Math.round(v)}</text>`;
-  });
-
-  monthTotals.forEach((m,i)=>{
-    const cx = padL + bw*i + bw/2;
-    const barW = bw*0.42;
-    const h = Math.abs(m.total)*scale;
-    const yTop = m.total>=0 ? zeroY-h : zeroY;
-    html += `<rect class="hover-target ${m.total>=0?'bar-pos':'bar-neg'}" data-date="${m.name}" data-val="${fmtUnits(m.total)}" x="${(cx-barW/2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(h,1).toFixed(1)}" rx="2"/>`;
-    html += `<text class="axis-label" x="${cx}" y="${H-10}" text-anchor="middle">${m.name.slice(0,3)}</text>`;
-  });
-  svg.innerHTML = html;
-  attachBarTooltips(svg);
-})();
-
-/* ---------- Shared bar-hover wiring ---------- */
-function attachBarTooltips(svg){
-  svg.querySelectorAll('.hover-target').forEach(bar=>{
-    bar.addEventListener('mousemove', e=>{
-      showTooltip(e.clientX, e.clientY - 12, bar.getAttribute('data-date'), bar.getAttribute('data-val'));
-    });
-    bar.addEventListener('mouseleave', hideTooltip);
-    // touch support
-    bar.addEventListener('touchstart', e=>{
-      const t = e.touches[0];
-      showTooltip(t.clientX, t.clientY - 12, bar.getAttribute('data-date'), bar.getAttribute('data-val'));
-    }, {passive:true});
-  });
-  svg.addEventListener('touchend', hideTooltip);
-}
-
-/* ---------- Donut chart ---------- */
-(function drawDonut(){
-  const svg = document.getElementById('donutChart');
-  const total = wins+losses;
-  const winFrac = total ? wins/total : 0;
-  const r=80, cx=100, cy=100, sw=22;
-  const circ = 2*Math.PI*r;
-  const winLen = circ*winFrac;
-  let html = `
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--burgundy)" stroke-width="${sw}"/>
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--gold)" stroke-width="${sw}"
-      stroke-dasharray="${winLen.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>
-    <text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Fraunces, serif" font-size="26" fill="var(--gold-bright)">${(winFrac*100).toFixed(1)}%</text>
-    <text x="${cx}" y="${cy+16}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="2" fill="var(--muted)">WIN RATE</text>
-  `;
-  svg.innerHTML = html;
-})();
-
-/* ---------- Cappers Recap ---------- */
-(function drawCappers(){
-  const grid = document.getElementById('cappersGrid');
-
-  // Ghost only started 7/1 — build its series from that date forward.
-  const ghostStartIdx = days.findIndex(d => d.d === "7/1");
-  const ghostDays = ghostStartIdx === -1 ? [] : days.slice(ghostStartIdx);
-
-  const cappers = [
-    { key:'v1', name:'V1zons', field:'v1', source: days, accent:'var(--gold-bright)', gradId:'gradV1' },
-    { key:'ghost', name:'Ghost', field:'g', source: ghostDays, accent:'var(--burgundy-bright)', gradId:'gradGhost' },
-  ];
-
-  cappers.forEach(c => {
-    const series = c.source.map(d => ({ d: d.d, val: +d[c.field].toFixed(2) }));
-    let run = 0;
-    const cumSeries = series.map(s => { run = +(run + s.val).toFixed(2); return { d: s.d, cum: run }; });
-    const net = cumSeries.length ? cumSeries[cumSeries.length-1].cum : 0;
-    const w = series.filter(s => s.val > 0).length;
-    const l = series.filter(s => s.val < 0).length;
-    const wr = (w+l) ? Math.round((w/(w+l))*1000)/10 : 0;
-    const best = series.reduce((a,b)=> b.val > a.val ? b : a, series[0] || {val:0,d:''});
-    const worst = series.reduce((a,b)=> b.val < a.val ? b : a, series[0] || {val:0,d:''});
-
-    const card = document.createElement('div');
-    card.className = 'panel';
-    card.innerHTML = `
-      <div class="section-eyebrow">${c.name}</div>
-      <h2 style="font-size:22px;">${net>=0?'+':''}${net.toFixed(1)}u</h2>
-      <p class="desc" style="margin-bottom:16px;">${series.length} days tracked &middot; ${wr}% win rate</p>
-      <div class="chart-wrap"><svg class="chart" viewBox="0 0 400 150" id="chart-${c.key}"></svg></div>
-      <div class="curve-footer" style="margin-top:16px;padding-top:14px;">
-        <div class="item"><div class="k">Best Day</div><div class="v" style="font-size:15px;">+${best.val.toFixed(1)}u &middot; ${best.d}</div></div>
-        <div class="item"><div class="k">Worst Day</div><div class="v" style="font-size:15px;">${worst.val.toFixed(1)}u &middot; ${worst.d}</div></div>
-      </div>
-    `;
-    grid.appendChild(card);
-
-    // mini cumulative chart
-    const svg = document.getElementById(`chart-${c.key}`);
-    if(!cumSeries.length){ svg.innerHTML = ''; return; }
-    const W=400,H=150,padL=10,padR=10,padT=14,padB=10;
-    const minV = Math.min(0, ...cumSeries.map(p=>p.cum));
-    const maxV = Math.max(0, ...cumSeries.map(p=>p.cum));
-    const range = (maxV-minV) || 1;
-    const x = i => padL + (i/(Math.max(cumSeries.length-1,1)))*(W-padL-padR);
-    const y = v => padT + (1-((v-minV)/range))*(H-padT-padB);
-
-    let linePath = '';
-    cumSeries.forEach((p,i)=>{ linePath += (i===0?'M':'L') + x(i).toFixed(1) + ',' + y(p.cum).toFixed(1) + ' '; });
-    const areaPath = `M${x(0)},${y(0)} ` + cumSeries.map((p,i)=>`L${x(i).toFixed(1)},${y(p.cum).toFixed(1)}`).join(' ') + ` L${x(cumSeries.length-1)},${y(0)} Z`;
-
-    svg.innerHTML = `
-      <defs>
-        <linearGradient id="${c.gradId}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${c.accent}" stop-opacity="0.30"/>
-          <stop offset="100%" stop-color="${c.accent}" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <path d="${areaPath}" fill="url(#${c.gradId})"/>
-      <path d="${linePath}" fill="none" stroke="${c.accent}" stroke-width="2" style="filter:drop-shadow(0 0 5px ${c.accent}55)"/>
-      ${cumSeries.map((p,i)=>`<circle class="hover-target hover-dot" data-date="${c.name} · ${p.d}" data-val="Total: ${fmtUnits(p.cum)}" cx="${x(i).toFixed(1)}" cy="${y(p.cum).toFixed(1)}" r="8"/>`).join('')}
-    `;
-    attachBarTooltips(svg);
-  });
-})();
-</script>
-
 </body>
 </html>
