@@ -33,8 +33,8 @@ export function normalizeValues(values, explicitFrom) {
     throw new Error("Set --explicit-from to the first date using the 0/NP convention, in YYYY-MM-DD.");
   }
   const columns = values[0]?.slice(0, 3).map(value => String(value).trim().toLowerCase());
-  if (columns?.join("|") !== "date|v1zons|ghost") {
-    throw new Error("Expected Date, V1zons, and Ghost in the selected range.");
+  if (columns?.[0] !== "date" || !["outlaw", "v1zons"].includes(columns[1]) || columns[2] !== "ghost") {
+    throw new Error("Expected Date, Outlaw (or V1zons), and Ghost in the selected range.");
   }
 
   const dates = new Set();
