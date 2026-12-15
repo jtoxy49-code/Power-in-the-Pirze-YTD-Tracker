@@ -53,10 +53,17 @@ jobs:
           node --check "$PWR_SITE_DIR/tracker.js"
           node --check sync-sheet.mjs
 
+          # Static assets are cached for four hours. Pin code to the release and data to this refresh.
+          refresh="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          sed -i -E "s|(tracker-data[.]js)\"|\1?v=$refresh\"|g" "$PWR_SITE_DIR/index.html"
+          sed -i -E "s@(tracker[.]js|tracker[.]css|dashboard[.]css)\"@\1?v=$GITHUB_SHA\"@g" "$PWR_SITE_DIR/index.html"
+          grep -Fq "tracker-data.js?v=$refresh" "$PWR_SITE_DIR/index.html"
+          grep -Fq "tracker.js?v=$GITHUB_SHA" "$PWR_SITE_DIR/index.html"
+
           site='https://powerintheprize-ytd-tracker.com'
           previous="$RUNNER_TEMP/pwr-previous-feed.js"
           status=$(curl --silent --show-error --location --proto-redir '=https' --compressed --max-time 20 \
-            --output "$previous" --write-out '%{http_code}' "$site/tracker-data.js")
+            --output "$previous" --write-out '%{http_code}' "$site/tracker-data.js?previous=$refresh")
           case "$status" in
             200) cp -- "$previous" "$PWR_SITE_DIR/tracker-data.js" ;;
             404)

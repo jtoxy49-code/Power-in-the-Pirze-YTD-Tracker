@@ -68,6 +68,7 @@ function selectSeason(allDays) {
   const linkedDate = ledger?.get("date") || ledger?.get("month") || ledger?.get("from");
   const requested = Number(url.searchParams.get("year") || linkedDate?.slice(0, 4));
   const year = years.has(requested) ? requested : allDays.at(-1)?.date.getUTCFullYear() ?? SEASON_YEAR;
+  if (!selector) return year;
   for (const value of [...years].sort((a, b) => b - a)) {
     selector.add(new Option(String(value), String(value)));
   }
