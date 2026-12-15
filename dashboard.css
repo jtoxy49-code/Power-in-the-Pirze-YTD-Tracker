@@ -122,6 +122,17 @@ html { scroll-padding-top: 96px; }
 .glass-nav[data-selected="1"] .nav-pill { transform: translateX(100%); }
 .glass-nav[data-selected="2"] .nav-pill { transform: translateX(200%); }
 .glass-nav[data-selected="3"] .nav-pill { transform: translateX(300%); }
+.dashboard-status { display: flex; align-items: center; justify-self: end; gap: 8px; }
+#season-year {
+  color: var(--gold);
+  background: #392b46;
+  border: 1px solid #675275;
+  border-radius: 12px;
+  min-height: 38px;
+  padding: 4px 6px;
+  font-size: .87rem;
+  font-weight: 680;
+}
 .source-badge {
   display: flex;
   justify-self: end;
@@ -303,12 +314,17 @@ html { scroll-padding-top: 96px; }
   .kpi { padding-inline: 13px; }
   #overview-data, .supporting-kpis, .overview-stack { gap: 11px; }
 }
+@media (max-width: 940px) {
+  .dashboard-head { grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+  .dashboard-status { grid-column: 2; grid-row: 1; }
+  .glass-nav { grid-column: 1 / -1; grid-row: 2; }
+  #season-year { min-height: 44px; }
+}
 @media (max-width: 760px) {
   .dashboard-shell { width: calc(100% - 20px); border-radius: 23px; margin-block: 10px; }
-  .dashboard-head { grid-template-columns: minmax(0, 1fr) auto; gap: 7px; top: 4px; margin: 7px 7px 0; padding: 7px 8px; border-radius: 17px; }
+  .dashboard-head { top: 4px; margin: 7px 7px 0; padding: 7px 8px; border-radius: 17px; }
   .dashboard-brand img { width: 35px; height: 35px; }
-  .source-badge { grid-column: 2; grid-row: 1; font-size: .69rem; }
-  .glass-nav { grid-column: 1 / -1; grid-row: 2; }
+  .source-badge { font-size: .69rem; }
   .glass-nav a { min-height: 44px; gap: 4px; padding-inline: 4px; }
   .dashboard-main { padding: 18px 11px; }
   .page-heading { align-items: start; }
@@ -325,6 +341,11 @@ html { scroll-padding-top: 96px; }
   .performance-top, .chart-area { padding-inline: 13px; }
   .capper-column { display: none; }
   .capper-profile { min-height: 220px; }
+}
+@media (max-width: 425px) {
+  .dashboard-brand span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .dashboard-status { gap: 5px; }
+  .source-badge { white-space: normal; max-width: 145px; }
 }
 @media (max-width: 510px) {
   .dashboard-brand span { font-size: .9rem; }

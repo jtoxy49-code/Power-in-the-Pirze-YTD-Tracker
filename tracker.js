@@ -45,7 +45,6 @@ function formatPeriod(first, last) {
 function prepareDays(raw) {
   let year = SEASON_YEAR;
   let previousMonth = 0;
-  let cumulative = 0;
   return raw.map(row => {
     const [month, day] = row.d.split("/").map(Number);
     if (month < previousMonth) year++;
@@ -56,9 +55,32 @@ function prepareDays(raw) {
       field, values[field] !== 0 ? true : row.active?.[field]
     ]));
     const net = values.v1 + values.g;
-    cumulative += net;
-    return { date, values, activity, net, cumulative, result: resultOf(net, Object.values(activity)) };
+    return { date, values, activity, net, result: resultOf(net, Object.values(activity)) };
   });
+}
+
+function selectSeason(allDays) {
+  const selector = byId("season-year");
+  const years = new Set([2026, 2027, ...allDays.map(day => day.date.getUTCFullYear())]);
+  const url = new URL(location.href);
+  const ledger = url.hash.startsWith("#ledger?") ? new URLSearchParams(url.hash.split("?")[1]) : null;
+  // Honor previously shared ledger links that predate the year selector.
+  const linkedDate = ledger?.get("date") || ledger?.get("month") || ledger?.get("from");
+  const requested = Number(url.searchParams.get("year") || linkedDate?.slice(0, 4));
+  const year = years.has(requested) ? requested : allDays.at(-1)?.date.getUTCFullYear() ?? SEASON_YEAR;
+  for (const value of [...years].sort((a, b) => b - a)) {
+    selector.add(new Option(String(value), String(value)));
+  }
+  selector.value = String(year);
+  selector.hidden = false;
+  selector.addEventListener("change", () => {
+    const target = new URL(location.href);
+    target.searchParams.set("year", selector.value);
+    target.hash = target.hash.split("?")[0];
+    location.assign(target.href);
+  });
+  window.addEventListener("pageshow", () => { selector.value = String(year); });
+  return year;
 }
 
 function dateKey(date) {
@@ -600,6 +622,7 @@ function setUpShare() {
   const status = byId("copy-status");
   button.addEventListener("click", async () => {
     const url = new URL(location.href);
+    if (seasonYear) url.searchParams.set("year", seasonYear);
     if (!url.hash.startsWith("#ledger")) url.hash = "ledger";
     try {
       await navigator.clipboard.writeText(url.href);
@@ -651,8 +674,9 @@ function renderSource() {
     setText("sync-status", scheduled || !source || source.syncedAt ? "Unavailable" : "Published snapshot");
   }
 
-  if (source?.pendingDates?.length) {
-    const pending = source.pendingDates.map(date => shortDate.format(new Date(date + "T00:00:00Z")));
+  const pendingDates = source?.pendingDates?.filter(date => date.startsWith(seasonYear + "-"));
+  if (pendingDates?.length) {
+    const pending = pendingDates.map(date => shortDate.format(new Date(date + "T00:00:00Z")));
     const preview = pending.slice(0, 3).join(", ");
     setText("pending-status", "Awaiting capper entries · " + preview
       + (pending.length > 3 ? " and " + (pending.length - 3) + " more" : ""));
@@ -660,7 +684,14 @@ function renderSource() {
   }
 }
 
-const days = typeof RAW === "undefined" ? [] : prepareDays(RAW);
+const allDays = typeof RAW === "undefined" ? [] : prepareDays(RAW);
+const seasonYear = allDays.length ? selectSeason(allDays) : null;
+const days = allDays.filter(day => day.date.getUTCFullYear() === seasonYear);
+let runningNet = 0;
+for (const day of days) {
+  runningNet += day.net;
+  day.cumulative = runningNet;
+}
 const months = summarizePeriods(days, "monthly");
 if (days.length) {
   const extremes = findExtremes(days);
@@ -670,6 +701,12 @@ if (days.length) {
   renderCappers(days);
   setUpCalculator(days.at(-1).cumulative);
 } else {
+  if (seasonYear) {
+    setText("season-period", String(seasonYear));
+    setText("results-through", "No results yet");
+    setText("ledger-period", String(seasonYear));
+    setText("empty-season", "No results have been published for " + seasonYear + " yet.");
+  }
   byId("overview-data").hidden = true;
   byId("empty-season").hidden = false;
   byId("empty-cappers").hidden = false;
